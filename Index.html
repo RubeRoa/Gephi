@@ -1,0 +1,110 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Autobiografia</title>
+    <link href="Estilos/P2 Autobio.css" rel="stylesheet" type="text/css">
+    
+   <!-- Librerías desde CDNJS (Proveedor alternativo) -->
+<script src="https://cloudflare.com"></script>
+<script src="https://cloudflare.com"></script>
+</head>
+
+<body>
+    
+    <h1 id="titulo">Autobiografía</h1>
+    
+    <nav class="navbar">
+        <ul>
+            <li><a href="Practica 2.html">Biografía</a></li>
+            <li><a href="Practica 2 - Copy.html">5 años</a></li>
+            <li><a href="Imagen/Portafolio Diego Cabuto.pdf">Portafolio</a></li>
+        </ul>
+    </nav>
+
+    <div class="profile">
+        <img src="Imagen/DSC_0929.JPG" alt="Diego E. Cabuto L." width="300px" height="300px">
+        <div>
+            <h1 id="D"> Diego Enrique Cabuto Lamarque</h1>
+            <h1 id="21">21 Años</h1>
+        </div>
+    </div>
+    
+    <main>
+        <!-- CONTENEDOR DE LA RED -->
+        <div id="loading">Cargando grafo...</div>
+        <div id="network-container"></div>
+
+
+<script>
+    window.addEventListener('load', () => {
+    // Corregido: Agregadas comillas a los IDs
+    const container = document.getElementById('network-container');
+    const loadingText = document.getElementById('loading');
+
+    // Corregido: Agregadas comillas a la ruta del JSON
+    fetch('Prueba1.json')
+        .then(res => {
+            if (!res.ok) throw new Error('No se pudo leer Prueba1.json');
+            return res.json();
+        })
+        .then(data => {
+            const Graphology = window.graphology || graphology;
+            const SigmaLib = window.Sigma || Sigma;
+
+            if (!Graphology) throw new Error('La librería Graphology no cargó correctamente.');
+
+            const graph = new Graphology();
+            const nodeData = data.graphDataset.nodeData;
+            
+            Object.keys(nodeData).forEach(key => {
+                const attr = nodeData[key];
+                graph.addNode(key, {
+                    label: attr.label || key,
+                    // Asegurar coordenadas válidas para evitar errores de renderizado
+                    x: Number(attr.x) || Math.random() * 100,
+                    y: Number(attr.y) || Math.random() * 100,
+                    size: attr.size || 5,
+                    color: attr.color || '#E53920' // Corregido: comillas
+                });
+            });
+
+            if (data.graphDataset.edgeData) {
+                const edgeData = data.graphDataset.edgeData;
+                Object.keys(edgeData).forEach(key => {
+                    const edge = edgeData[key];
+                    if (graph.hasNode(edge.source) && graph.hasNode(edge.target)) {
+                        graph.addEdge(edge.source, edge.target, {
+                            size: 1, color: '#ccc' // Corregido: comillas
+                        });
+                    }
+                });
+            }
+
+            loadingText.style.display = 'none'; // Corregido: comillas
+
+            const renderer = new SigmaLib(graph, container, {
+                allowInvalidContainer: true
+            });
+
+            renderer.getCamera().animatedReset();
+        })
+        .catch(err => {
+            loadingText.innerHTML = `<b style="color: red;">Error de carga:</b> ${err.message}`;
+            console.error(err);
+        });
+});
+</script>
+		
+		
+		
+		
+		
+        
+        <h2>¿Quién soy?</h2>
+        <p>Nací el 18 de agosto de 2003 en Mexicali, Baja California...</p>
+        
+        <!-- El resto de tu contenido... -->
+    </main>
+</body>
+</html>
